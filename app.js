@@ -107,7 +107,7 @@ function contentCardTemplate(item) {
       <p class="publish-date">${item.status === "Published" ? "Published" : "Scheduled for"} ${displayDate}</p>
       <div class="card-stats">
         <span><strong>${viewLabel}</strong> views</span>
-        <span><strong>${item.followersGained || "—"}</strong> new followers</span>
+        <span><strong>${item.status === "Published" ? item.followersGained ?? "—" : "—"}</strong> new followers</span>
       </div>
     </article>
   `;

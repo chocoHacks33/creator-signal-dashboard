@@ -55,3 +55,9 @@ test("scheduled content cards do not imply existing views", () => {
   assert.doesNotMatch(html, />900<\/strong> views/);
 });
 
+test("follower figures reflect publication status", () => {
+  const post = { ...contentItems[0], followersGained: 0 };
+  assert.match(contentCardTemplate(post), />0<\/strong> new followers/);
+  const planned = { ...post, status: "Scheduled", followersGained: 42 };
+  assert.match(contentCardTemplate(planned), />—<\/strong> new followers/);
+});
