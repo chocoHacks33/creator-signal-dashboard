@@ -88,7 +88,10 @@ function metricCardTemplate(label, value) {
   `;
 }
 
-function contentCardTemplate(item) {
+function contentCardTemplate(item, totalViews = 0) {
+  const share = item.status === "Published" && totalViews > 0
+    ? `<p>${((100 * item.views) / totalViews).toFixed(1)}% of published views</p>`
+    : "";
   const displayDate = new Intl.DateTimeFormat("en", {
     month: "short",
     day: "numeric",
@@ -105,6 +108,7 @@ function contentCardTemplate(item) {
       </div>
       <h3>${item.title}</h3>
       <p class="publish-date">${item.status === "Published" ? "Published" : "Scheduled for"} ${displayDate}</p>
+      ${share}
       <div class="card-stats">
         <span><strong>${viewLabel}</strong> views</span>
         <span><strong>${item.followersGained || "—"}</strong> new followers</span>
@@ -126,7 +130,7 @@ function renderDashboard(doc = document) {
     metricCardTemplate("Posts scheduled", summary.scheduled),
   ].join("");
 
-  contentGrid.innerHTML = contentItems.map(contentCardTemplate).join("");
+  contentGrid.innerHTML = contentItems.map((item) => contentCardTemplate(item, summary.views)).join("");
   lastUpdated.textContent = "Updated from this week's content log";
 }
 
