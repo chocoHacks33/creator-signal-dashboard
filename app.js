@@ -88,12 +88,20 @@ function metricCardTemplate(label, value) {
   `;
 }
 
-function contentCardTemplate(item) {
-  const displayDate = new Intl.DateTimeFormat("en", {
+function postDate(value) {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    return "Date unavailable";
+  }
+  return new Intl.DateTimeFormat("en", {
     month: "short",
     day: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${item.publishedAt}T00:00:00Z`));
+  }).format(date);
+}
+
+function contentCardTemplate(item) {
+  const displayDate = postDate(item.publishedAt);
 
   const viewLabel = item.status === "Published" ? formatCompactNumber(item.views) : "—";
 
@@ -104,7 +112,9 @@ function contentCardTemplate(item) {
         <span class="status-badge" data-status="${item.status}">${item.status}</span>
       </div>
       <h3>${item.title}</h3>
-      <p class="publish-date">${item.status === "Published" ? "Published" : "Scheduled for"} ${displayDate}</p>
+      <p class="publish-date">${displayDate === "Date unavailable"
+          ? displayDate
+          : `<time datetime="${item.publishedAt}">${item.status === "Published" ? "Published" : "Scheduled for"} ${displayDate}</time>`}</p>
       <div class="card-stats">
         <span><strong>${viewLabel}</strong> views</span>
         <span><strong>${item.followersGained || "—"}</strong> new followers</span>

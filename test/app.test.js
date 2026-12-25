@@ -55,3 +55,9 @@ test("scheduled content cards do not imply existing views", () => {
   assert.doesNotMatch(html, />900<\/strong> views/);
 });
 
+test("content dates accept leap days and reject rollover", () => {
+  const card = (publishedAt) => contentCardTemplate({ ...contentItems[0], publishedAt });
+  assert.match(card("2024-02-29"), /datetime="2024-02-29"/);
+  assert.match(card("2026-02-29"), /Date unavailable/);
+  assert.match(card(undefined), /Date unavailable/);
+});
