@@ -55,3 +55,9 @@ test("scheduled content cards do not imply existing views", () => {
   assert.doesNotMatch(html, />900<\/strong> views/);
 });
 
+test("reach shares require a published post and a denominator", () => {
+  const post = { ...contentItems[0], views: 10 };
+  assert.match(contentCardTemplate(post, 30), /33.3% of published views/);
+  assert.doesNotMatch(contentCardTemplate(post, 0), /published views/);
+  assert.doesNotMatch(contentCardTemplate(contentItems[4], 30), /published views/);
+});
