@@ -79,11 +79,17 @@ function formatCompactNumber(value) {
   }).format(value);
 }
 
+function viewCount(value) {
+  const compact = formatCompactNumber(value);
+  if (compact === String(value)) return compact;
+  return `<details><summary>${compact}</summary>Exact views: ${value.toLocaleString("en")}</details>`;
+}
+
 function metricCardTemplate(label, value) {
   return `
     <article class="metric-card">
       <p class="metric-label">${label}</p>
-      <p class="metric-value">${value}</p>
+      <div class="metric-value">${value}</div>
     </article>
   `;
 }
@@ -95,7 +101,7 @@ function contentCardTemplate(item) {
     timeZone: "UTC",
   }).format(new Date(`${item.publishedAt}T00:00:00Z`));
 
-  const viewLabel = item.status === "Published" ? formatCompactNumber(item.views) : "—";
+  const viewLabel = item.status === "Published" ? viewCount(item.views) : "—";
 
   return `
     <article class="content-card">
@@ -106,7 +112,7 @@ function contentCardTemplate(item) {
       <h3>${item.title}</h3>
       <p class="publish-date">${item.status === "Published" ? "Published" : "Scheduled for"} ${displayDate}</p>
       <div class="card-stats">
-        <span><strong>${viewLabel}</strong> views</span>
+        <div>${viewLabel} views</div>
         <span><strong>${item.followersGained || "—"}</strong> new followers</span>
       </div>
     </article>
@@ -121,7 +127,7 @@ function renderDashboard(doc = document) {
 
   metricGrid.innerHTML = [
     metricCardTemplate("Posts published", summary.published),
-    metricCardTemplate("Total views", formatCompactNumber(summary.views)),
+    metricCardTemplate("Total views", viewCount(summary.views)),
     metricCardTemplate("Followers gained", `+${summary.followersGained}`),
     metricCardTemplate("Posts scheduled", summary.scheduled),
   ].join("");

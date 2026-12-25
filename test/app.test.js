@@ -55,3 +55,9 @@ test("scheduled content cards do not imply existing views", () => {
   assert.doesNotMatch(html, />900<\/strong> views/);
 });
 
+test("only compact counts offer an exact figure", () => {
+  assert.match(contentCardTemplate(contentItems[0]), /Exact views: 18,420/);
+  const small = { ...contentItems[0], views: 58 };
+  assert.doesNotMatch(contentCardTemplate(small), /<details>/);
+  assert.doesNotMatch(contentCardTemplate(contentItems[4]), /Exact views/);
+});
