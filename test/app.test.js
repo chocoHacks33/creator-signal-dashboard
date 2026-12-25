@@ -55,3 +55,10 @@ test("scheduled content cards do not imply existing views", () => {
   assert.doesNotMatch(html, />900<\/strong> views/);
 });
 
+test("log dates span year boundaries independently of feed order", () => {
+  const { logWindow } = require("../app.js");
+  const late = { publishedAt: "2027-01-01" };
+  assert.equal(logWindow([late, { publishedAt: "2026-12-30" }]), "30 Dec 2026 – 1 Jan 2027");
+  assert.equal(logWindow([late]), "1 Jan 2027");
+  assert.equal(logWindow([]), "No dated posts");
+});
