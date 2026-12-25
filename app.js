@@ -113,6 +113,17 @@ function contentCardTemplate(item) {
   `;
 }
 
+function logWindow(items) {
+  const days = items.map((item) => item.publishedAt).filter(Boolean).sort();
+  if (!days.length) return "No dated posts";
+  const format = (day) => new Date(day).toLocaleDateString("en-GB", {
+    timeZone: "UTC", dateStyle: "medium",
+  });
+  const first = format(days[0]);
+  const last = format(days.at(-1));
+  return first === last ? first : `${first} – ${last}`;
+}
+
 function renderDashboard(doc = document) {
   const summary = summarizeContent(contentItems);
   const metricGrid = doc.querySelector("#metric-grid");
@@ -127,7 +138,7 @@ function renderDashboard(doc = document) {
   ].join("");
 
   contentGrid.innerHTML = contentItems.map(contentCardTemplate).join("");
-  lastUpdated.textContent = "Updated from this week's content log";
+  lastUpdated.textContent = logWindow(contentItems);
 }
 
 if (typeof document !== "undefined") {
@@ -136,6 +147,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    logWindow,
     contentItems,
     summarizeContent,
     formatCompactNumber,
